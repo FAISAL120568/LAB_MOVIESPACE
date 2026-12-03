@@ -1,0 +1,23 @@
+{% extends "movies/base.html" %}
+
+{% block title %}Actors · MovieSpace{% endblock %}
+
+{% block content %}
+
+<h1 class="page-title">Actors</h1>
+
+<form class="search-form" method="get" action="{% url 'actors:actor_list' %}">
+  <input type="text" name="q" value="{{ query }}" placeholder="Search actor by name...">
+  <button type="submit">Search</button>
+  <a href="{% url 'actors:actor_list' %}" class="btn btn-outline">Reset</a>
+</form>
+
+<div class="actors-grid">
+  {% for actor in actors %}
+    {% include "actors/_actor_card.html" with actor=actor %}
+  {% empty %}
+  <p class="empty">No actors found{% if query %} for "{{ query }}"{% endif %}. Try another name.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}

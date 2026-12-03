@@ -1,0 +1,50 @@
+{% extends "movies/base.html" %}
+
+{% block title %}{{ movie.title }} · MovieSpace{% endblock %}
+
+{% block content %}
+
+<div class="movie-hero">
+  <img src="{{ movie.featured_image.url }}" alt="{{ movie.title }}">
+  <div>
+    <h1 class="page-title">{{ movie.title }}</h1>
+    <div class="pills">
+      <span class="pill">{{ movie.release_year }}</span>
+      <span class="pill">{{ movie.get_category_display }}</span>
+      <span class="pill pill-pink">{{ movie.age_rating }}</span>
+    </div>
+    <p class="bio">{{ movie.description }}</p>
+  </div>
+</div>
+
+<h2 class="section-title">Cast</h2>
+<div class="actors-grid">
+  {% for actor in cast %}
+    {% include "actors/_actor_card.html" with actor=actor %}
+  {% empty %}
+    <p class="empty">No cast added yet.</p>
+  {% endfor %}
+</div>
+
+<h2 class="section-title">Gallery</h2>
+<div class="gallery">
+  {% for image in images %}
+    <img src="{{ image.image.url }}" alt="{{ movie.title }}">
+  {% empty %}
+    <p class="empty">No gallery images yet.</p>
+  {% endfor %}
+</div>
+
+<h2 class="section-title">Reviews</h2>
+{% for review in reviews %}
+  <div class="review">
+    <strong>{{ review.score }}/5 ★</strong>
+    <p>{{ review.text }}</p>
+  </div>
+{% empty %}
+  <p class="empty">No reviews yet. Be the first!</p>
+{% endfor %}
+
+<a href="{% url 'movies:movie_list' %}" class="btn btn-outline">← Back to Movies</a>
+
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "movies/base.html" %}
+
+{% block title %}Movies · MovieSpace{% endblock %}
+
+{% block content %}
+
+<h1 class="page-title">Movies</h1>
+
+<form class="search-form" method="get" action="{% url 'movies:movie_list' %}">
+  <input type="text" name="q" value="{{ query }}" placeholder="Search movie by title...">
+
+  <select name="category">
+    <option value="">All categories</option>
+    {% for value, label in categories %}
+      <option value="{{ value }}" {% if value == category %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+
+  <select name="age_rating">
+    <option value="">All age ratings</option>
+    {% for value, label in age_ratings %}
+      <option value="{{ value }}" {% if value == age_rating %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+
+  <button type="submit">Search</button>
+  <a href="{% url 'movies:movie_list' %}" class="btn btn-outline">Reset</a>
+</form>
+
+<div class="movies-grid">
+  {% for movie in movies %}
+    {% include "movies/_movie_card.html" with movie=movie %}
+  {% empty %}
+    <p class="empty">No movies found. Try changing your search or filters.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}
