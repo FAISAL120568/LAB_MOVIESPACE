@@ -14,6 +14,8 @@
       <span class="pill pill-pink">{{ movie.age_rating }}</span>
     </div>
     <p class="bio">{{ movie.description }}</p>
+    <a href="{% url 'movies:movie_edit' movie.id %}" class="btn">Edit</a>
+    <a href="{% url 'movies:movie_delete' movie.id %}" class="btn btn-danger">Delete</a>
   </div>
 </div>
 
@@ -36,6 +38,22 @@
 </div>
 
 <h2 class="section-title">Reviews</h2>
+<form class="review-form" method="post">
+  {% csrf_token %}
+  {% if error %}
+    <p class="error">{{ error }}</p>
+  {% endif %}
+  <textarea name="text" rows="3" placeholder="Write your review..."></textarea>
+  <select name="score">
+    <option value="">Score</option>
+    <option value="1">1</option>
+    <option value="2">2</option>
+    <option value="3">3</option>
+    <option value="4">4</option>
+    <option value="5">5</option>
+  </select>
+  <button type="submit">Post Review</button>
+</form>
 {% for review in reviews %}
   <div class="review">
     <strong>{{ review.score }}/5 ★</strong>

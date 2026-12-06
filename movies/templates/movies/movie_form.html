@@ -1,0 +1,87 @@
+{% extends "movies/base.html" %}
+
+{% block title %}{{ page_title }} · MovieSpace{% endblock %}
+
+{% block content %}
+
+<h1 class="page-title">{{ page_title }}</h1>
+
+<form class="form-box" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+
+  {% if error %}
+    <p class="error">{{ error }}</p>
+  {% endif %}
+
+  <label>Title</label>
+  <input type="text" name="title" value="{{ movie.title }}">
+
+  <label>Description</label>
+  <textarea name="description" rows="5">{{ movie.description }}</textarea>
+
+  <label>Release Year</label>
+  <input type="number" name="release_year" value="{{ movie.release_year }}">
+
+  <label>Category</label>
+  <select name="category">
+    <option value="">Choose category</option>
+    {% for value, label in categories %}
+      <option value="{{ value }}" {% if value == movie.category %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+
+  <label>Age Rating</label>
+  <select name="age_rating">
+    <option value="">Choose age rating</option>
+    {% for value, label in age_ratings %}
+      <option value="{{ value }}" {% if value == movie.age_rating %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+
+  <label>Cast (hold Ctrl to choose more than one)</label>
+  <select name="cast" multiple size="6">
+    {% for actor in actors %}
+     <option value="{{ actor.id }}" {% if actor.id in selected_cast %}selected{% endif %}>{{ actor.name }}</option>
+    {% endfor %}
+  </select>
+
+  <label>Poster</label>
+  {% if movie %}
+    <img src="{{ movie.featured_image.url }}" alt="{{ movie.title }}" class="current-poster">
+  {% endif %}
+  <input type="file" name="featured_image" accept="image/*">
+
+  <div class="form-actions">
+    <button type="submit">Save</button>
+    <a href="{% url 'movies:movie_list' %}" class="btn btn-outline">Cancel</a>
+  </div>
+</form>
+
+{% if movie %}
+<div class="form-box gallery-manage">
+  <h2 class="section-title">Gallery</h2>
+
+  <div class="gallery-grid">
+    {% for image in movie.images.all %}
+    <div class="gallery-item">
+      <img src="{{ image.image.url }}" alt="{{ movie.title }}">
+      <form method="post" action="{% url 'movies:gallery_delete' image.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn-danger">Remove</button>
+      </form>
+    </div>
+    {% empty %}
+    <p class="empty">No gallery images yet.</p>
+    {% endfor %}
+  </div>
+
+  <form method="post" action="{% url 'movies:gallery_add' movie.id %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <label>Add images (you can choose more than one)</label>
+    <input type="file" name="images" accept="image/*" multiple>
+    <button type="submit">Upload</button>
+  </form>
+</div>
+{% endif %}
+
+{% endblock %}
