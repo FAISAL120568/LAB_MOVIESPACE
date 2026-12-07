@@ -1,6 +1,10 @@
 from django.shortcuts import render, redirect
 from actors.models import Actor
 from .models import Movie, Review, MovieImage
+from .forms import MovieForm, ReviewForm
+from datetime import timedelta
+from django.utils import timezone
+
 
 def home_view(request):
     recent_movies = Movie.objects.order_by("-id")[:5]
@@ -9,10 +13,20 @@ def home_view(request):
     actors = Actor.objects.all()
     top_actors = sorted(actors, key=lambda actor: actor.movies.count(), reverse=True)[:4]
 
+    week_ago = timezone.now() - timedelta(days=7)
+    top_movies = []
+    for movie in Movie.objects.all():
+        scores = [review.score for review in movie.reviews.filter(created_at__gte=week_ago)]
+        if scores:
+            movie.week_rating = sum(scores) / len(scores)
+            top_movies.append(movie)
+    top_movies = sorted(top_movies, key=lambda movie: movie.week_rating, reverse=True)[:5]
+
     context = {
         "recent_movies": recent_movies,
         "top_actors": top_actors,
         "latest_reviews": latest_reviews,
+        "top_movies": top_movies,
     }
     return render(request, "movies/home.html", context)
 
@@ -46,115 +60,65 @@ def movie_list_view(request):
 
 def movie_detail_view(request, movie_id):
     movie = Movie.objects.get(id=movie_id)
-    error = ""
 
     if request.method == "POST":
-        text = request.POST.get("text", "").strip()
-        score = request.POST.get("score", "")
-
-        if text and score in ["1", "2", "3", "4", "5"]:
-            Review.objects.create(movie=movie, text=text, score=int(score))
+        form = ReviewForm(request.POST)
+        if form.is_valid():
+            Review.objects.create(
+                movie=movie,
+                text=form.cleaned_data["text"],
+                score=form.cleaned_data["score"],
+            )
             return redirect("movies:movie_detail", movie_id=movie.id)
-
-        error = "Please write a review and choose a score from 1 to 5."
+    else:
+        form = ReviewForm()
 
     context = {
         "movie": movie,
         "cast": movie.cast.all(),
         "images": movie.images.all(),
         "reviews": movie.reviews.order_by("-created_at"),
-        "error": error,
+        "form": form,
     }
     return render(request, "movies/movie_detail.html", context)
 
 
 def movie_add_view(request):
-    error = ""
-
     if request.method == "POST":
-        title = request.POST.get("title", "").strip()
-        description = request.POST.get("description", "").strip()
-        release_year = request.POST.get("release_year", "").strip()
-        category = request.POST.get("category", "")
-        age_rating = request.POST.get("age_rating", "")
-        cast_ids = request.POST.getlist("cast")
-        image = request.FILES.get("featured_image")
-
-        valid_categories = [value for value, label in Movie.Category.choices]
-        valid_ratings = [value for value, label in Movie.AgeRating.choices]
-
-        if (title and description and release_year.isdigit()
-                and category in valid_categories
-                and age_rating in valid_ratings and image):
-            movie = Movie.objects.create(
-                title=title,
-                description=description,
-                release_year=int(release_year),
-                category=category,
-                age_rating=age_rating,
-                featured_image=image,
-            )
-            for actor_id in cast_ids:
-                movie.cast.add(Actor.objects.get(id=actor_id))
+        form = MovieForm(request.POST, request.FILES)
+        if form.is_valid():
+            movie = form.save()
             return redirect("movies:movie_detail", movie_id=movie.id)
-
-        error = "Please fill all fields correctly and choose a poster image."
+    else:
+        form = MovieForm()
 
     context = {
-        "error": error,
+        "form": form,
         "page_title": "Add Movie",
-        "categories": Movie.Category.choices,
-        "age_ratings": Movie.AgeRating.choices,
-        "actors": Actor.objects.order_by("name"),
     }
     return render(request, "movies/movie_form.html", context)
+
 
 
 def movie_edit_view(request, movie_id):
     movie = Movie.objects.get(id=movie_id)
-    error = ""
 
     if request.method == "POST":
-        title = request.POST.get("title", "").strip()
-        description = request.POST.get("description", "").strip()
-        release_year = request.POST.get("release_year", "").strip()
-        category = request.POST.get("category", "")
-        age_rating = request.POST.get("age_rating", "")
-        cast_ids = request.POST.getlist("cast")
-        image = request.FILES.get("featured_image")
-
-        valid_categories = [value for value, label in Movie.Category.choices]
-        valid_ratings = [value for value, label in Movie.AgeRating.choices]
-
-        if (title and description and release_year.isdigit()
-                and category in valid_categories
-                and age_rating in valid_ratings):
-            movie.title = title
-            movie.description = description
-            movie.release_year = int(release_year)
-            movie.category = category
-            movie.age_rating = age_rating
-            if image:
-                movie.featured_image = image
-            movie.save()
-
-            movie.cast.clear()
-            for actor_id in cast_ids:
-                movie.cast.add(Actor.objects.get(id=actor_id))
+        form = MovieForm(request.POST, request.FILES, instance=movie)
+        if form.is_valid():
+            form.save()
             return redirect("movies:movie_detail", movie_id=movie.id)
-
-        error = "Please fill all fields correctly."
+    else:
+        form = MovieForm(instance=movie)
 
     context = {
+        "form": form,
         "movie": movie,
-        "error": error,
+        "images": movie.images.all(),
         "page_title": "Edit Movie",
-        "categories": Movie.Category.choices,
-        "age_ratings": Movie.AgeRating.choices,
-        "actors": Actor.objects.order_by("name"),
-        "selected_cast": [actor.id for actor in movie.cast.all()],
     }
     return render(request, "movies/movie_form.html", context)
+
 
 
 

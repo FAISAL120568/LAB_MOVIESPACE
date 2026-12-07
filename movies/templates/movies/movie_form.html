@@ -6,50 +6,20 @@
 
 <h1 class="page-title">{{ page_title }}</h1>
 
-<form class="form-box" method="post" enctype="multipart/form-data">
+<form class="form-box" method="post" enctype="multipart/form-data" novalidate>
   {% csrf_token %}
 
-  {% if error %}
-    <p class="error">{{ error }}</p>
-  {% endif %}
-
-  <label>Title</label>
-  <input type="text" name="title" value="{{ movie.title }}">
-
-  <label>Description</label>
-  <textarea name="description" rows="5">{{ movie.description }}</textarea>
-
-  <label>Release Year</label>
-  <input type="number" name="release_year" value="{{ movie.release_year }}">
-
-  <label>Category</label>
-  <select name="category">
-    <option value="">Choose category</option>
-    {% for value, label in categories %}
-      <option value="{{ value }}" {% if value == movie.category %}selected{% endif %}>{{ label }}</option>
-    {% endfor %}
-  </select>
-
-  <label>Age Rating</label>
-  <select name="age_rating">
-    <option value="">Choose age rating</option>
-    {% for value, label in age_ratings %}
-      <option value="{{ value }}" {% if value == movie.age_rating %}selected{% endif %}>{{ label }}</option>
-    {% endfor %}
-  </select>
-
-  <label>Cast (hold Ctrl to choose more than one)</label>
-  <select name="cast" multiple size="6">
-    {% for actor in actors %}
-     <option value="{{ actor.id }}" {% if actor.id in selected_cast %}selected{% endif %}>{{ actor.name }}</option>
-    {% endfor %}
-  </select>
-
-  <label>Poster</label>
   {% if movie %}
     <img src="{{ movie.featured_image.url }}" alt="{{ movie.title }}" class="current-poster">
   {% endif %}
-  <input type="file" name="featured_image" accept="image/*">
+
+  {% for field in form %}
+    <label>{{ field.label }}</label>
+    {{ field }}
+    {% for error in field.errors %}
+      <p class="error">{{ error }}</p>
+    {% endfor %}
+  {% endfor %}
 
   <div class="form-actions">
     <button type="submit">Save</button>

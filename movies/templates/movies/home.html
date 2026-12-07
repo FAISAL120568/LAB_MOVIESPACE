@@ -10,6 +10,15 @@
   <a href="{% url 'movies:movie_list' %}" class="btn">Browse Movies</a>
 </section>
 
+<h2 class="section-title">Top Rated This Week</h2>
+<div class="movies-grid">
+  {% for movie in top_movies %}
+    {% include "movies/_movie_card.html" with movie=movie %}
+  {% empty %}
+    <p class="empty">No reviews this week yet.</p>
+  {% endfor %}
+</div>
+
 <h2 class="section-title">Recent Movies</h2>
 <div class="movies-grid">
   {% for movie in recent_movies %}

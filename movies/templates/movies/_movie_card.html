@@ -6,6 +6,9 @@
     <div class="pills">
       <span class="pill">{{ movie.get_category_display }}</span>
       <span class="pill pill-pink">{{ movie.age_rating }}</span>
+      {% if movie.week_rating %}
+       <span class="pill">★ {{ movie.week_rating|floatformat:1 }}</span>
+      {% endif %}
     </div>
   </div>
 </a>

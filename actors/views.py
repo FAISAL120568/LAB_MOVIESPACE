@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect
 from .models import Actor
+from .forms import ActorForm
 
 
 def actor_list_view(request):
@@ -28,21 +29,16 @@ def actor_detail_view(request, actor_id):
 
 
 def actor_add_view(request):
-    error = ""
-
     if request.method == "POST":
-        name = request.POST.get("name", "").strip()
-        bio = request.POST.get("bio", "").strip()
-        avatar = request.FILES.get("avatar")
-
-        if name and bio and avatar:
-            Actor.objects.create(name=name, bio=bio, avatar=avatar)
+        form = ActorForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
             return redirect("actors:actor_list")
-
-        error = "Name, bio and avatar are all required."
+    else:
+        form = ActorForm()
 
     context = {
-        "error": error,
+        "form": form,
         "page_title": "Add Actor",
     }
     return render(request, "actors/actor_form.html", context)
@@ -50,26 +46,18 @@ def actor_add_view(request):
 
 def actor_edit_view(request, actor_id):
     actor = Actor.objects.get(id=actor_id)
-    error = ""
 
     if request.method == "POST":
-        name = request.POST.get("name", "").strip()
-        bio = request.POST.get("bio", "").strip()
-        avatar = request.FILES.get("avatar")
-
-        if name and bio:
-            actor.name = name
-            actor.bio = bio
-            if avatar:
-                actor.avatar = avatar
-            actor.save()
+        form = ActorForm(request.POST, request.FILES, instance=actor)
+        if form.is_valid():
+            form.save()
             return redirect("actors:actor_detail", actor_id=actor.id)
-
-        error = "Name and bio are required."
+    else:
+        form = ActorForm(instance=actor)
 
     context = {
+        "form": form,
         "actor": actor,
-        "error": error,
         "page_title": "Edit Actor",
     }
     return render(request, "actors/actor_form.html", context)
