@@ -12,6 +12,11 @@
       <span class="pill">{{ movie.release_year }}</span>
       <span class="pill">{{ movie.get_category_display }}</span>
       <span class="pill pill-pink">{{ movie.age_rating }}</span>
+      {% if average_rating %}
+        <span class="pill">★ {{ average_rating|floatformat:1 }} / 5</span>
+      {% else %}
+        <span class="pill">No ratings yet</span>
+      {% endif %}
     </div>
     <p class="bio">{{ movie.description }}</p>
     <a href="{% url 'movies:movie_edit' movie.id %}" class="btn">Edit</a>

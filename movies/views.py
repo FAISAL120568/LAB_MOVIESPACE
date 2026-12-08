@@ -4,10 +4,13 @@ from .models import Movie, Review, MovieImage
 from .forms import MovieForm, ReviewForm
 from datetime import timedelta
 from django.utils import timezone
+from django.contrib import messages
+from django.db.models import Avg
+from django.core.paginator import Paginator
 
 
 def home_view(request):
-    recent_movies = Movie.objects.order_by("-id")[:5]
+    recent_movies = Movie.objects.annotate(avg_rating=Avg("reviews__score")).order_by("-id")[:5]
     latest_reviews = Review.objects.order_by("-created_at")[:5]
 
     actors = Actor.objects.all()
@@ -15,7 +18,7 @@ def home_view(request):
 
     week_ago = timezone.now() - timedelta(days=7)
     top_movies = []
-    for movie in Movie.objects.all():
+    for movie in Movie.objects.annotate(avg_rating=Avg("reviews__score")):
         scores = [review.score for review in movie.reviews.filter(created_at__gte=week_ago)]
         if scores:
             movie.week_rating = sum(scores) / len(scores)
@@ -31,26 +34,30 @@ def home_view(request):
     return render(request, "movies/home.html", context)
 
 
+
 def movie_list_view(request):
     query = request.GET.get("q", "")
-    category = request.GET.get("category", "")
+    selected_categories = request.GET.getlist("category")
     age_rating = request.GET.get("age_rating", "")
 
-    movies = Movie.objects.order_by("-release_year")
+    movies = Movie.objects.annotate(avg_rating=Avg("reviews__score")).order_by("-release_year")
 
     if query:
         movies = movies.filter(title__icontains=query)
 
-    if category:
-        movies = movies.filter(category=category)
+    if selected_categories:
+        movies = movies.filter(category__in=selected_categories)
 
-    if age_rating:
-        movies = movies.filter(age_rating=age_rating)
+        if age_rating:
+         movies = movies.filter(age_rating=age_rating)
+
+    paginator = Paginator(movies, 6)
+    page_obj = paginator.get_page(request.GET.get("page"))
 
     context = {
-        "movies": movies,
+        "page_obj": page_obj,
         "query": query,
-        "category": category,
+        "selected_categories": selected_categories,
         "age_rating": age_rating,
         "categories": Movie.Category.choices,
         "age_ratings": Movie.AgeRating.choices,
@@ -58,8 +65,10 @@ def movie_list_view(request):
     return render(request, "movies/movie_list.html", context)
 
 
+
 def movie_detail_view(request, movie_id):
     movie = Movie.objects.get(id=movie_id)
+    average_rating = movie.reviews.aggregate(avg=Avg("score"))["avg"]
 
     if request.method == "POST":
         form = ReviewForm(request.POST)
@@ -69,6 +78,7 @@ def movie_detail_view(request, movie_id):
                 text=form.cleaned_data["text"],
                 score=form.cleaned_data["score"],
             )
+            messages.success(request, "Review added successfully!")
             return redirect("movies:movie_detail", movie_id=movie.id)
     else:
         form = ReviewForm()
@@ -79,6 +89,7 @@ def movie_detail_view(request, movie_id):
         "images": movie.images.all(),
         "reviews": movie.reviews.order_by("-created_at"),
         "form": form,
+        "average_rating": average_rating,
     }
     return render(request, "movies/movie_detail.html", context)
 
@@ -88,6 +99,7 @@ def movie_add_view(request):
         form = MovieForm(request.POST, request.FILES)
         if form.is_valid():
             movie = form.save()
+            messages.success(request, "Movie added successfully!")
             return redirect("movies:movie_detail", movie_id=movie.id)
     else:
         form = MovieForm()
@@ -107,6 +119,7 @@ def movie_edit_view(request, movie_id):
         form = MovieForm(request.POST, request.FILES, instance=movie)
         if form.is_valid():
             form.save()
+            messages.success(request, "Movie updated successfully!")
             return redirect("movies:movie_detail", movie_id=movie.id)
     else:
         form = MovieForm(instance=movie)
@@ -127,6 +140,7 @@ def movie_delete_view(request, movie_id):
 
     if request.method == "POST":
         movie.delete()
+        messages.success(request, "Movie deleted successfully!")
         return redirect("movies:movie_list")
 
     return render(request, "movies/movie_confirm_delete.html", {"movie": movie})
@@ -139,6 +153,7 @@ def gallery_add_view(request, movie_id):
     if request.method == "POST":
         for image in request.FILES.getlist("images"):
             MovieImage.objects.create(movie=movie, image=image)
+        messages.success(request, "Gallery images added successfully!")
 
     return redirect("movies:movie_edit", movie_id=movie.id)
 
@@ -149,5 +164,6 @@ def gallery_delete_view(request, image_id):
 
     if request.method == "POST":
         image.delete()
+        messages.success(request, "Image removed successfully!")
 
     return redirect("movies:movie_edit", movie_id=movie_id)

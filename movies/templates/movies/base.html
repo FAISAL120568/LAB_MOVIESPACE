@@ -19,11 +19,19 @@
   </nav>
 
   <main class="container">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
     {% block content %}{% endblock %}
   </main>
 
   <footer class="footer">
-    <p>© MovieSpace · Built with Django at Tuwaiq Academy</p>
+    <p>© 2026 MovieSpace</p>
   </footer>
 
 </body>
