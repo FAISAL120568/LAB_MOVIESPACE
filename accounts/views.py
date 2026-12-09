@@ -6,6 +6,7 @@ from .models import Profile
 from django.contrib.auth.decorators import login_required
 from .forms import ProfileForm
 from django.core.paginator import Paginator
+from django.db import transaction
 
 
 
@@ -21,8 +22,9 @@ def register_view(request):
             messages.error(request, "Username already exists")
             return render(request, "accounts/register.html")
 
-        user = User.objects.create_user(username=username, email=email, password=password)
-        Profile.objects.create(user=user)
+        with transaction.atomic():
+            user = User.objects.create_user(username=username, email=email, password=password)
+            Profile.objects.create(user=user)
         messages.success(request, "Account created successfully! Please login.")
         return redirect("accounts:login")
     return render(request, "accounts/register.html")

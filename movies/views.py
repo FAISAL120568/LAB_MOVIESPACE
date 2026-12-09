@@ -7,6 +7,7 @@ from django.utils import timezone
 from django.contrib import messages
 from django.db.models import Avg
 from django.core.paginator import Paginator
+from django.db import transaction
 
 
 def home_view(request):
@@ -151,14 +152,19 @@ def movie_delete_view(request, movie_id):
 
 
 def gallery_add_view(request, movie_id):
+    if not request.user.is_staff:
+        return redirect("movies:home")
+
     movie = Movie.objects.get(id=movie_id)
 
     if request.method == "POST":
-        for image in request.FILES.getlist("images"):
-            MovieImage.objects.create(movie=movie, image=image)
+        with transaction.atomic():
+            for image in request.FILES.getlist("images"):
+                MovieImage.objects.create(movie=movie, image=image)
         messages.success(request, "Gallery images added successfully!")
 
     return redirect("movies:movie_edit", movie_id=movie.id)
+
 
 
 def gallery_delete_view(request, image_id):
