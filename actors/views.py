@@ -34,6 +34,9 @@ def actor_detail_view(request, actor_id):
 
 
 def actor_add_view(request):
+    if not request.user.is_staff:
+        return redirect("movies:home")
+
     if request.method == "POST":
         form = ActorForm(request.POST, request.FILES)
         if form.is_valid():
@@ -51,6 +54,9 @@ def actor_add_view(request):
 
 
 def actor_edit_view(request, actor_id):
+    if not request.user.is_staff:
+        return redirect("movies:home")
+
     actor = Actor.objects.get(id=actor_id)
 
     if request.method == "POST":
@@ -71,6 +77,9 @@ def actor_edit_view(request, actor_id):
 
 
 def actor_delete_view(request, actor_id):
+    if not request.user.is_staff:
+        return redirect("movies:home")
+
     actor = Actor.objects.get(id=actor_id)
 
     if request.method == "POST":

@@ -48,7 +48,7 @@ def movie_list_view(request):
     if selected_categories:
         movies = movies.filter(category__in=selected_categories)
 
-        if age_rating:
+    if age_rating:
          movies = movies.filter(age_rating=age_rating)
 
     paginator = Paginator(movies, 6)
@@ -71,10 +71,13 @@ def movie_detail_view(request, movie_id):
     average_rating = movie.reviews.aggregate(avg=Avg("score"))["avg"]
 
     if request.method == "POST":
+        if not request.user.is_authenticated:
+            return redirect("accounts:login")
         form = ReviewForm(request.POST)
         if form.is_valid():
             Review.objects.create(
                 movie=movie,
+                user=request.user,
                 text=form.cleaned_data["text"],
                 score=form.cleaned_data["score"],
             )

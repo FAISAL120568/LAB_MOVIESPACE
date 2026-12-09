@@ -19,8 +19,10 @@
       {% endif %}
     </div>
     <p class="bio">{{ movie.description }}</p>
-    <a href="{% url 'movies:movie_edit' movie.id %}" class="btn">Edit</a>
-    <a href="{% url 'movies:movie_delete' movie.id %}" class="btn btn-danger">Delete</a>
+    {% if user.is_staff %}
+      <a href="{% url 'movies:movie_edit' movie.id %}" class="btn">Edit</a>
+      <a href="{% url 'movies:movie_delete' movie.id %}" class="btn btn-danger">Delete</a>
+    {% endif %}
   </div>
 </div>
 
@@ -44,6 +46,7 @@
 
 <h2 class="section-title" id="reviews">Reviews</h2>
 
+{% if user.is_authenticated %}
 <form class="review-form" method="post" action="#reviews" novalidate>
   {% csrf_token %}
 
@@ -73,9 +76,18 @@
     <p class="error">{{ error }}</p>
   {% endfor %}
 </form>
+{% else %}
+  <p class="login-prompt">
+    Please <a href="{% url 'accounts:login' %}?next={{ request.path }}">login</a>
+    or <a href="{% url 'accounts:register' %}">register</a> to add a review.
+  </p>
+{% endif %}
 
 {% for review in reviews %}
   <div class="review">
+    <strong class="review-author">
+      {% if review.user %}{{ review.user.username }}{% else %}Guest{% endif %}
+    </strong>
     <div class="stars">
       <span class="{% if review.score >= 1 %}on{% endif %}">★</span>
       <span class="{% if review.score >= 2 %}on{% endif %}">★</span>
