@@ -34,7 +34,7 @@ def actor_detail_view(request, actor_id):
 
 
 def actor_add_view(request):
-    if not request.user.is_staff:
+    if not request.user.has_perm("actors.add_actor"):
         return redirect("movies:home")
 
     if request.method == "POST":
@@ -54,7 +54,7 @@ def actor_add_view(request):
 
 
 def actor_edit_view(request, actor_id):
-    if not request.user.is_staff:
+    if not request.user.has_perm("actors.change_actor"):
         return redirect("movies:home")
 
     actor = Actor.objects.get(id=actor_id)
@@ -77,7 +77,7 @@ def actor_edit_view(request, actor_id):
 
 
 def actor_delete_view(request, actor_id):
-    if not request.user.is_staff:
+    if not request.user.has_perm("actors.delete_actor"):
         return redirect("movies:home")
 
     actor = Actor.objects.get(id=actor_id)

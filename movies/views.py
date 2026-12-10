@@ -35,7 +35,6 @@ def home_view(request):
     return render(request, "movies/home.html", context)
 
 
-
 def movie_list_view(request):
     query = request.GET.get("q", "")
     selected_categories = request.GET.getlist("category")
@@ -50,7 +49,7 @@ def movie_list_view(request):
         movies = movies.filter(category__in=selected_categories)
 
     if age_rating:
-         movies = movies.filter(age_rating=age_rating)
+        movies = movies.filter(age_rating=age_rating)
 
     paginator = Paginator(movies, 6)
     page_obj = paginator.get_page(request.GET.get("page"))
@@ -64,7 +63,6 @@ def movie_list_view(request):
         "age_ratings": Movie.AgeRating.choices,
     }
     return render(request, "movies/movie_list.html", context)
-
 
 
 def movie_detail_view(request, movie_id):
@@ -99,6 +97,9 @@ def movie_detail_view(request, movie_id):
 
 
 def movie_add_view(request):
+    if not request.user.has_perm("movies.add_movie"):
+        return redirect("movies:home")
+
     if request.method == "POST":
         form = MovieForm(request.POST, request.FILES)
         if form.is_valid():
@@ -115,8 +116,10 @@ def movie_add_view(request):
     return render(request, "movies/movie_form.html", context)
 
 
-
 def movie_edit_view(request, movie_id):
+    if not request.user.has_perm("movies.change_movie"):
+        return redirect("movies:home")
+
     movie = Movie.objects.get(id=movie_id)
 
     if request.method == "POST":
@@ -137,9 +140,10 @@ def movie_edit_view(request, movie_id):
     return render(request, "movies/movie_form.html", context)
 
 
-
-
 def movie_delete_view(request, movie_id):
+    if not request.user.has_perm("movies.delete_movie"):
+        return redirect("movies:home")
+
     movie = Movie.objects.get(id=movie_id)
 
     if request.method == "POST":
@@ -150,9 +154,8 @@ def movie_delete_view(request, movie_id):
     return render(request, "movies/movie_confirm_delete.html", {"movie": movie})
 
 
-
 def gallery_add_view(request, movie_id):
-    if not request.user.is_staff:
+    if not request.user.has_perm("movies.change_movie"):
         return redirect("movies:home")
 
     movie = Movie.objects.get(id=movie_id)
@@ -166,8 +169,10 @@ def gallery_add_view(request, movie_id):
     return redirect("movies:movie_edit", movie_id=movie.id)
 
 
-
 def gallery_delete_view(request, image_id):
+    if not request.user.has_perm("movies.change_movie"):
+        return redirect("movies:home")
+
     image = MovieImage.objects.get(id=image_id)
     movie_id = image.movie.id
 
@@ -176,3 +181,17 @@ def gallery_delete_view(request, image_id):
         messages.success(request, "Image removed successfully!")
 
     return redirect("movies:movie_edit", movie_id=movie_id)
+
+
+def review_delete_view(request, review_id):
+    if not request.user.has_perm("movies.delete_review"):
+        return redirect("movies:home")
+
+    review = Review.objects.get(id=review_id)
+    movie_id = review.movie.id
+
+    if request.method == "POST":
+        review.delete()
+        messages.success(request, "Review deleted successfully!")
+
+    return redirect("movies:movie_detail", movie_id=movie_id)

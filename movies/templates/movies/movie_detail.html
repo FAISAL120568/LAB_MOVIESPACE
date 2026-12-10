@@ -19,8 +19,10 @@
       {% endif %}
     </div>
     <p class="bio">{{ movie.description }}</p>
-    {% if user.is_staff %}
+    {% if perms.movies.change_movie %}
       <a href="{% url 'movies:movie_edit' movie.id %}" class="btn">Edit</a>
+    {% endif %}
+    {% if perms.movies.delete_movie %}
       <a href="{% url 'movies:movie_delete' movie.id %}" class="btn btn-danger">Delete</a>
     {% endif %}
   </div>
@@ -96,6 +98,12 @@
       <span class="{% if review.score >= 5 %}on{% endif %}">★</span>
     </div>
     <p>{{ review.text }}</p>
+    {% if perms.movies.delete_review %}
+      <form method="post" action="{% url 'movies:review_delete' review.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Delete</button>
+      </form>
+    {% endif %}
   </div>
 {% empty %}
   <p class="empty">No reviews yet. Be the first!</p>

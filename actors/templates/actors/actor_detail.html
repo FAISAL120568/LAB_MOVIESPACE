@@ -9,8 +9,10 @@
   <div>
     <h1 class="page-title">{{ actor.name }}</h1>
     <p class="bio">{{ actor.bio }}</p>
-    {% if user.is_staff %}
+    {% if perms.actors.change_actor %}
       <a href="{% url 'actors:actor_edit' actor.id %}" class="btn">Edit</a>
+    {% endif %}
+    {% if perms.actors.delete_actor %}
       <a href="{% url 'actors:actor_delete' actor.id %}" class="btn btn-danger">Delete</a>
     {% endif %}
   </div>

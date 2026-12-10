@@ -12,4 +12,5 @@ urlpatterns = [
     path("movies/<int:movie_id>/delete/", views.movie_delete_view, name="movie_delete"),
     path("movies/<int:movie_id>/gallery/add/", views.gallery_add_view, name="gallery_add"),
     path("gallery/<int:image_id>/delete/", views.gallery_delete_view, name="gallery_delete"),
+    path("reviews/<int:review_id>/delete/", views.review_delete_view, name="review_delete"),
 ]

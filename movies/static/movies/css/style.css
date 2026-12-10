@@ -931,3 +931,26 @@ button:hover,
 .profile-card .btn {
   margin-top: 14px;
 }
+
+
+.login-prompt {
+  margin: 12px 0 24px;
+  padding: 14px 18px;
+  background: #1a1433;
+  border: 1px dashed #ffb800;
+  border-radius: 10px;
+}
+
+.login-prompt a {
+  color: #ffb800;
+  font-weight: 700;
+}
+
+.review form {
+  margin-top: 14px;
+}
+
+.review .btn-danger {
+  padding: 6px 16px;
+  font-size: 0.85rem;
+}
